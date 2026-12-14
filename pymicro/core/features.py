@@ -419,7 +419,7 @@ class SampleWithFeatures(SampleData):
             voxel_size = np.concatenate((voxel_size, np.array([0])), axis=0)
         offset = bb[:, 0]
         feature_data_bin = (feature_map == feature_id).astype(np.uint8)
-        local_com = ndimage.measurements.center_of_mass(feature_data_bin)
+        local_com = ndimage.center_of_mass(feature_data_bin)
         local_com += np.array([0.5, 0.5, 0.5])  # account for first voxel coordinates
         com = voxel_size * (offset + local_com
                             - 0.5 * np.array(self.get_feature_map().shape))

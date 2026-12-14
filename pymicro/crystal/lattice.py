@@ -1747,7 +1747,7 @@ class HklPlane(HklObject):
 
         .. math::
 
-           d = a / \sqrt{h^2 + k^2 + l^2}
+           d = a / \\sqrt{h^2 + k^2 + l^2}
 
         The general formula comes from 'Introduction to Crystallography'
         p. 68 by Donald E. Sands.

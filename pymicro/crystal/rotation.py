@@ -10,9 +10,9 @@ def om2eu(g):
 
     This conversion follows the paper of Rowenhorst et al. :cite:`Rowenhorst2015`.
     In particular when :math:`g_{33} = 1` within the machine precision,
-    there is no way to determine the values of :math:`\phi_1` and :math:`\phi_2`
+    there is no way to determine the values of :math:`\\phi_1` and :math:`\\phi_2`
     (only their sum is defined). The convention is to attribute
-    the entire angle to :math:`\phi_1` and set :math:`\phi_2` to zero.
+    the entire angle to :math:`\\phi_1` and set :math:`\\phi_2` to zero.
 
     :param g: The 3x3 orientation matrix
     :return: The 3 euler angles in radians.

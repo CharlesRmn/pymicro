@@ -318,14 +318,14 @@ class RegArrayDetector2d(Detector2d):
         """
         Return the intersection point of a line and the detector plane, in laboratory coordinates.
 
-        If :math:`\l` is a vector in the direction of the line, :math:`l_0` a point of the line, :math:`p_0`
+        If :math:`\\l` is a vector in the direction of the line, :math:`l_0` a point of the line, :math:`p_0`
         a point of the plane (here the reference position), and :math:`n` the normal to the plane,
         the intersection point can be written as :math:`p = d.l + l_0` where the distance :math:`d` can
         be computed as:
 
         .. math::
 
-           d=\dfrac{(p_0 - l_0).n}{l.n}
+           d=\\dfrac{(p_0 - l_0).n}{l.n}
 
         :param direction: the direction of the projection (in the laboratory frame).
         :param origin: the origin of the projection ([0., 0., 0.] by default).

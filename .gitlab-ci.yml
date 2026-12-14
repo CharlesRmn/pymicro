@@ -21,7 +21,7 @@ before_script:
 
 test:
   script:
-    - nosetests --with-coverage --cover-package=pymicro
+    - pytest --cov=pymicro
 
 
 

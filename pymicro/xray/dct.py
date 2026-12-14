@@ -89,7 +89,7 @@ class Xrd3dForwardSimulation(ForwardSimulation):
         K_vectors = np.array(K_vectors)  # shape (n, 3)
         origins = np.array(origins)
         OR_vectors = detector.project_along_directions(K_vectors, origins)
-        uv = detector.lab_to_pixel(OR_vectors).astype(np.int)
+        uv = detector.lab_to_pixel(OR_vectors).astype(int)
         # look at which hkl plane diffracts on the detector within the given margin
         on_det = np.where((-margin < uv[:, 0]) &
                           (uv[:, 0] < detector.get_size_px()[0] + margin) &
@@ -168,7 +168,7 @@ class Xrd3dForwardSimulation(ForwardSimulation):
 
         # with diffraction informations, project them on the detector
         OR_vectors = detector.project_along_directions(K_vectors, origins)
-        uv = detector.lab_to_pixel(OR_vectors).astype(np.int)
+        uv = detector.lab_to_pixel(OR_vectors).astype(int)
 
         # now construct a boolean list to select the diffraction spots
         on_det = np.where((0 < uv[:, 0]) &
@@ -459,7 +459,7 @@ class DctForwardSimulation(ForwardSimulation):
             if np.sum(grain_data) < 1:
                 print('skipping grain %d' % gid)
                 continue
-            local_com = np.array(ndimage.measurements.center_of_mass(grain_data, grain_ids))
+            local_com = np.array(ndimage.center_of_mass(grain_data, grain_ids))
             print('local center of mass (voxel): {0}'.format(local_com))
             g_center_mm = detector.get_pixel_size() * (local_com - 0.5 * np.array(grain_ids.shape))
             print('center of mass (voxel): {0}'.format(local_com - 0.5 * np.array(grain_ids.shape)))
@@ -710,7 +710,7 @@ def output_tikzpicture(proj_dif, omegas, gid=1, d_uv=[0, 0], suffix=''):
     f.write('\\pagecolor{black}\n')
     f.write('\\usepackage[active,tightpage]{preview}\n')
     f.write('\\PreviewEnvironment{tikzpicture}\n')
-    f.write('\\setlength\PreviewBorder{0pt}\n')
+    f.write('\\setlength\\PreviewBorder{0pt}\n')
     f.write('\\begin{document}\n')
     f.write('\\pagestyle{empty}\n')
     f.write('\\sffamily\n')
@@ -725,10 +725,10 @@ def output_tikzpicture(proj_dif, omegas, gid=1, d_uv=[0, 0], suffix=''):
             index = j * n + i
             if index >= N:
                 continue  # skip last incomplete line
-            f.write('\\node at (%.2f,%.2f) {\includegraphics[width=%.2fcm]{g%d_proj%s_%02d.png}};\n' % (
+            f.write('\\node at (%.2f,%.2f) {\\includegraphics[width=%.2fcm]{g%d_proj%s_%02d.png}};\n' % (
                 X, Y, l, gid, suffix, index))
             # f.write('\\node at (%.2f,%.2f) {$\omega=%.1f^\circ$};\n' % (X, Y - 0.5 * l, omegas[index]))
-            f.write('\\node at (%.2f,%.2f) {$%.1f^\circ$};\n' % (X, Y - 0.5 * l, omegas[index]))
+            f.write('\\node at (%.2f,%.2f) {$%.1f^\\circ$};\n' % (X, Y - 0.5 * l, omegas[index]))
     f.write('\\end{tikzpicture}\n')
     f.write('\\end{document}\n')
     f.close()
@@ -909,9 +909,9 @@ def tt_sim_rc(micro, gid, hkl_tt, T=None, lambda_keV=40.0, omega_step=4.0,
               base_tilt_range=0.5):
     """Compute the complete topotomography rocking curve for a given grain.
 
-    This method compute the $I_$\omega$(\Theta)$ rocking curve by analyzing
+    This method compute the $I_$\\omega$(\\Theta)$ rocking curve by analyzing
     the lattice rotation field of a grain and computing the diffracting
-    conditions of the selected reflection. For each $\omega$ value in [0, 360],
+    conditions of the selected reflection. For each $\\omega$ value in [0, 360],
     the scattering vector is rotated by the base tilt around the mean Bragg
     angle. Each voxel will then contribute to the rocking curve depending on
     its orientation.
@@ -921,7 +921,7 @@ def tt_sim_rc(micro, gid, hkl_tt, T=None, lambda_keV=40.0, omega_step=4.0,
     :param HklPlane hkl_tt: the selected reflection.
     :param np.ndarray T: the diffractometer transformation matrix.
     :param float lambda_keV: the X-ray wavelength in keV units.
-    :param float omega_step: the angular $\omega$ step.
+    :param float omega_step: the angular $\\omega$ step.
     :param float base_tilt_range: the base tilt range in degrees.
     :return: a tuple with 3 numpy arrays: the values of omega, the base tilt
     values and the simulated rocking curve.

@@ -18,8 +18,11 @@ class VolUtilsTests(unittest.TestCase):
         self.assertEqual(maxi, 26)
 
     def test_auto_min_max(self):
-        from scipy import misc
-        image = misc.ascent().astype(np.float32)
+        try:
+            from scipy.datasets import ascent  # scipy >= 1.10, needs pooch
+        except ImportError:
+            from scipy.misc import ascent  # removed in scipy 1.12
+        image = ascent().astype(np.float32)
         mini, maxi = auto_min_max(image, cut=0.001, nb_bins=256, verbose=False)
         self.assertAlmostEqual(mini, 2.9882, 3)
         self.assertAlmostEqual(maxi, 244.0429, 3)

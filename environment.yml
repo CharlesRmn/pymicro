@@ -4,7 +4,7 @@ channels:
   - defaults
 dependencies:
   # Needed to run pymicro and examples
-  - python=3.8
+  - python=3.12
   - numpy 
   - scipy>1.5.0
   - scikit-image 
@@ -19,7 +19,8 @@ dependencies:
   - BasicToolsFrozen
   # Code quality
   - pylint
-  - nose
+  - pytest
+  - pytest-cov
   # Documentation
   - sphinx
   - sphinxcontrib-bibtex

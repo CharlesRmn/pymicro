@@ -6,13 +6,6 @@ import pymicro
 with open('README.rst', 'r') as f:
     long_description = f.read()
 
-try:
-    from distutils.command.build_py import build_py2to3 as build_py
-    from distutils.command.build import build
-except ImportError:
-    from distutils.command.build_py import build_py
-    from distutils.command.build import build 
-
 ## Load requirements.txt and format for setuptools.setup
 requirements = []
 dependency_links = []
@@ -50,11 +43,17 @@ setuptools.setup(
     packages=all_packages,
     classifiers=[
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3 :: Only",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
         "Development Status :: 4 - Beta",
     ],
-    python_requires='>=3.6',
+    python_requires='>=3.10',
     install_requires=requirements,
     dependency_links=dependency_links,
     include_package_data=False,
@@ -62,5 +61,4 @@ setuptools.setup(
     package_data = {'': ['*.png', '*.gif'],
     'pymicro.examples': ['data/*']},
     license="MIT license",
-    cmdclass={'build':build}
 )

@@ -214,11 +214,11 @@ def edf_write(data, file_name, header_size=1024, verbose=True):
     head += '}\n'
     f.write(head.encode('utf-8'))
     if len(data.shape) == 3:
-        s = np.ravel(data.transpose(2, 1, 0)).tostring()
+        s = np.ravel(data.transpose(2, 1, 0)).tobytes()
     elif len(data.shape) == 2:
-        s = np.ravel(data.transpose(1, 0)).tostring()
+        s = np.ravel(data.transpose(1, 0)).tobytes()
     else:
-        s = np.ravel(data).tostring()
+        s = np.ravel(data).tobytes()
     f.write(s)
     f.close()
 
@@ -335,9 +335,9 @@ def HST_read(scan_name, zrange=None, data_type=np.uint8, verbose=False,
         # read the payload
         payload = f.read(np.dtype(data_type).itemsize * len(zrange) * ny * nx)
         if pack_binary:
-            data = np.unpackbits(np.fromstring(payload, data_type))[:len(zrange) * ny * nx]
+            data = np.unpackbits(np.frombuffer(payload, data_type))[:len(zrange) * ny * nx]
         else:
-            data = np.fromstring(payload, data_type)
+            data = np.frombuffer(payload, data_type)
         # convert the payload into actual 3D data
         data = np.reshape(data.astype(data_type), (len(zrange), ny, nx), order='C')
         f.close()
@@ -388,9 +388,9 @@ def HST_write(data, file_name, mode='w', verbose=True, pack_binary=False):
     f = open(file_name, mode + 'b')
     # HP 11/2013 swap axes according to read function
     if pack_binary:
-        s = np.packbits(data.astype(np.uint8).transpose(2, 1, 0)).tostring()
+        s = np.packbits(data.astype(np.uint8).transpose(2, 1, 0)).tobytes()
     else:
-        s = np.ravel(data.transpose(2, 1, 0)).tostring()
+        s = np.ravel(data.transpose(2, 1, 0)).tobytes()
     f.write(s)
     f.close()
     if verbose:
@@ -489,7 +489,7 @@ def Vtk_write(data, fname):
     f.close()
     # append binary data
     f = open(fname, 'ab')
-    s = np.ravel(data).tostring()
+    s = np.ravel(data).tobytes()
     f.write(s)
     f.close()
     print('done with writing')

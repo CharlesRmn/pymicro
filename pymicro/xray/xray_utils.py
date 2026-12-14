@@ -175,12 +175,12 @@ def plot_xray_trans(mat='Al', ts=[1.0], rho=None, energy_lim=[1, 100], legfmt='%
     """Plot the transmitted intensity of a X-ray beam through a given material.
 
     This function compute the transmitted intensity from tabulated data of
-    the mass attenuation coefficient \mu_\rho (between 1 and 100 keV) and
+    the mass attenuation coefficient \\mu_\rho (between 1 and 100 keV) and
     applying Beer's Lambert law:
 
     .. math::
 
-      I/I_0 = \exp(-\mu_\rho*\rho*t)
+      I/I_0 = \\exp(-\\mu_\rho*\rho*t)
 
     The tabulated data is stored in ascii files in the data folder. It has been retrieved
     from NIST `http://physics.nist.gov/cgi-bin/ffast/ffast.pl`

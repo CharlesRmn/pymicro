@@ -1055,9 +1055,9 @@ class Orientation:
 
         This conversion follows the paper of Rowenhorst et al. :cite:`Rowenhorst2015`.
         In particular when :math:`g_{33} = 1` within the machine precision,
-        there is no way to determine the values of :math:`\phi_1` and :math:`\phi_2`
+        there is no way to determine the values of :math:`\\phi_1` and :math:`\\phi_2`
         (only their sum is defined). The convention is to attribute
-        the entire angle to :math:`\phi_1` and set :math:`\phi_2` to zero.
+        the entire angle to :math:`\\phi_1` and set :math:`\\phi_2` to zero.
 
         :param g: The 3x3 orientation matrix
         :return: The 3 euler angles in degrees.
@@ -1129,6 +1129,7 @@ class Orientation:
         :param rod: The Rodrigues vector as a 3 components array.
         :returns: The 3x3 orientation matrix representing the rotation.
         """
+        rod = np.asarray(rod, dtype=np.float64)
         r = np.linalg.norm(rod)
         I = np.diagflat(np.ones(3))
         if r < np.finfo(r.dtype).eps:
@@ -1284,8 +1285,8 @@ class Orientation:
            \\sin\\phi_2\\sin\\Phi \\\\
            -\\cos\\phi_1\\sin\\phi_2 - \\sin\\phi_1\\cos\\phi_2\\cos\\Phi &
            -\\sin\\phi_1\\sin\\phi_2 + \\cos\\phi_1\\cos\\phi_2\\cos\\Phi &
-           \\cos\\phi_2\\sin\Phi \\\\
-           \\sin\\phi_1\\sin\Phi & -\\cos\\phi_1\\sin\\Phi & \\cos\\Phi \\\\
+           \\cos\\phi_2\\sin\\Phi \\\\
+           \\sin\\phi_1\\sin\\Phi & -\\cos\\phi_1\\sin\\Phi & \\cos\\Phi \\\\
            \\end{pmatrix}
 
         :param euler: The triplet of the Euler angles (in degrees).
@@ -1664,7 +1665,7 @@ class Grain:
         from vtk.util import numpy_support
         grain_size = np.shape(array)
         array_bin = (array == label).astype(np.uint8)
-        local_com = ndimage.measurements.center_of_mass(array_bin, array)
+        local_com = ndimage.center_of_mass(array_bin, array)
         vtk_data_array = numpy_support.numpy_to_vtk(np.ravel(array_bin, order='F'), deep=1)
         grid = vtk.vtkUniformGrid()
         grid.SetOrigin(-local_com[0], -local_com[1], -local_com[2])
@@ -1779,7 +1780,7 @@ class Grain:
                 # because how matlab writes the data, we need to swap X and Z axes in the DCT volume
                 vol = f['vol'].value.transpose(2, 1, 0)
                 grain_data = vol[ndimage.find_objects(vol == label)[0]]
-                g.volume = ndimage.measurements.sum(vol == label)
+                g.volume = ndimage.sum(vol == label)
                 # create the vtk representation of the grain
                 g.add_vtk_mesh(grain_data, contour=False)
         return g
@@ -3424,7 +3425,7 @@ class Microstructure(SampleData):
         :return: the dilated array.
         """
         if struct is None:
-            struct = ndimage.morphology.generate_binary_structure(array.ndim, 1)
+            struct = ndimage.generate_binary_structure(array.ndim, 1)
         assert struct.ndim == array.ndim
         # carry out dilation in iterative steps
         step = 0
@@ -3433,7 +3434,7 @@ class Microstructure(SampleData):
                 grains = np.isin(array, dilation_ids)
             else:
                 grains = (array > 0).astype(np.uint8)
-            grains_dil = ndimage.morphology.binary_dilation(grains,
+            grains_dil = ndimage.binary_dilation(grains,
                                                             structure=struct).astype(np.uint8)
             if mask is not None:
                 # only dilate within the mask
@@ -3828,7 +3829,7 @@ class Microstructure(SampleData):
             voxel_size = np.concatenate((voxel_size, np.array([0])), axis=0)
         offset = bb[:, 0]
         grain_data_bin = (grain_map == gid).astype(np.uint8)
-        local_com = ndimage.measurements.center_of_mass(grain_data_bin) + \
+        local_com = ndimage.center_of_mass(grain_data_bin) + \
                     np.array([0.5, 0.5, 0.5])  # account for first voxel coordinates
         com = voxel_size * (offset + local_com
                             - 0.5 * np.array(self.get_grain_map().shape))
@@ -3841,7 +3842,8 @@ class Microstructure(SampleData):
         :param bool as_slice: a flag to return the grain bounding box as a slice.
         :return: the bounding box coordinates.
         """
-        slices = ndimage.find_objects(self.get_grain_map() == np.array(gid))[0]
+        slices = ndimage.find_objects(
+            (self.get_grain_map() == gid).astype(np.uint8))[0]
         if as_slice:
             return slices
         x_indices = (slices[0].start, slices[0].stop)
@@ -3897,7 +3899,7 @@ class Microstructure(SampleData):
         surface_areas = np.empty_like(volumes)
         for i, grain_id in enumerate(id_list):
             grain_data = (grain_map == grain_id)
-            surface_areas[i] = np.sum(grain_data - ndimage.morphology.binary_erosion(grain_data))
+            surface_areas[i] = np.sum(grain_data - ndimage.binary_erosion(grain_data))
         sphericities = np.pi ** (1 / 3) * (6 * volumes) ** (2 / 3) / surface_areas
         return sphericities
 
@@ -4766,8 +4768,8 @@ class Microstructure(SampleData):
         """Write the microstructure as a hdf5 file compatible with DREAM3D."""
         import time
         f = h5py.File('%s.h5' % self.get_sample_name(), 'w')
-        f.attrs['FileVersion'] = np.string_('7.0')
-        f.attrs['DREAM3D Version'] = np.string_('6.1.77.d28a796')
+        f.attrs['FileVersion'] = np.bytes_('7.0')
+        f.attrs['DREAM3D Version'] = np.bytes_('6.1.77.d28a796')
         f.attrs['HDF5_Version'] = h5py.version.hdf5_version
         f.attrs['h5py_version'] = h5py.version.version
         f.attrs['file_time'] = time.time()
@@ -4786,16 +4788,16 @@ class Microstructure(SampleData):
                                                           dtype=np.uint32))
         cryst_structure.attrs['ComponentDimensions'] = np.uint64(1)
         cryst_structure.attrs['DataArrayVersion'] = np.int32(2)
-        cryst_structure.attrs['ObjectType'] = np.string_('DataArray<uint32_t>')
-        cryst_structure.attrs['Tuple Axis Dimensions'] = np.string_('x=2')
+        cryst_structure.attrs['ObjectType'] = np.bytes_('DataArray<uint32_t>')
+        cryst_structure.attrs['Tuple Axis Dimensions'] = np.bytes_('x=2')
         cryst_structure.attrs['TupleDimensions'] = np.uint64(2)
         mat_name = ed.create_dataset('MaterialName',
                                      data=[a.encode('utf8')
                                            for a in ['Invalid Phase', 'Unknown']])
         mat_name.attrs['ComponentDimensions'] = np.uint64(1)
         mat_name.attrs['DataArrayVersion'] = np.int32(2)
-        mat_name.attrs['ObjectType'] = np.string_('StringDataArray')
-        mat_name.attrs['Tuple Axis Dimensions'] = np.string_('x=2')
+        mat_name.attrs['ObjectType'] = np.bytes_('StringDataArray')
+        mat_name.attrs['Tuple Axis Dimensions'] = np.bytes_('x=2')
         mat_name.attrs['TupleDimensions'] = np.uint64(2)
         # feature data
         fd = m.create_group('FeatureData')
@@ -4806,14 +4808,14 @@ class Microstructure(SampleData):
         avg_euler = fd.create_dataset('AvgEulerAngles', data=Euler)
         avg_euler.attrs['ComponentDimensions'] = np.uint64(3)
         avg_euler.attrs['DataArrayVersion'] = np.int32(2)
-        avg_euler.attrs['ObjectType'] = np.string_('DataArray<float>')
-        avg_euler.attrs['Tuple Axis Dimensions'] = np.string_('x=%d' %
+        avg_euler.attrs['ObjectType'] = np.bytes_('DataArray<float>')
+        avg_euler.attrs['Tuple Axis Dimensions'] = np.bytes_('x=%d' %
                                                               self.grains.nrows)
         avg_euler.attrs['TupleDimensions'] = np.uint64(self.grains.nrows)
         # geometry
         geom = m.create_group('_SIMPL_GEOMETRY')
         geom.attrs['GeometryType'] = np.uint32(999)
-        geom.attrs['GeometryTypeName'] = np.string_('UnknownGeometry')
+        geom.attrs['GeometryTypeName'] = np.bytes_('UnknownGeometry')
         # create the data container bundles group
         f.create_group('DataContainerBundles')
         f.close()
@@ -5184,7 +5186,7 @@ class Microstructure(SampleData):
                                 bb[2][0] + indices[2][0], :]
             # grain center
             grain_data_bin = (this_grain_map == gid).astype(np.uint8)
-            local_com = ndimage.measurements.center_of_mass(grain_data_bin) + \
+            local_com = ndimage.center_of_mass(grain_data_bin) + \
                         np.array([0.5, 0.5, 0.5])  # account for first voxel coordinates
             com = spacing_DCT * (np.array(bb)[:, 0] + local_com - 0.5 * np.array(grain_map.shape))
 

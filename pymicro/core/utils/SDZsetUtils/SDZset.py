@@ -992,9 +992,9 @@ class SDZset():
                 parent_grid = self.data.get_attribute('parent_grid_path',
                                                       SD_field)
                 if self.data._is_image(parent_grid) and (len(field.shape) == 3):
-                    field = field.reshape((np.product(field.shape[:]),1))
+                    field = field.reshape((np.prod(field.shape[:]),1))
                 else:
-                    field = field.reshape((np.product(field.shape[0:-1]),
+                    field = field.reshape((np.prod(field.shape[0:-1]),
                                            field.shape[-1]))
                 # loop over all components of the field
                 for k in range(field.shape[-1]):
@@ -1037,14 +1037,14 @@ class SDZset():
 
         tmp_dict = field_dict.copy()
         # find out base_name of tensor fields
-        Tensor_list = re.findall('\\b[a-zA-z]*\d\d\\b', str(field_dict.keys()))
+        Tensor_list = re.findall('\\b[a-zA-z]*\\d\\d\\b', str(field_dict.keys()))
         for i in range(len(Tensor_list)):
             Tensor_list[i] = Tensor_list[i][:-2]
         # get a list of tensor names without duplicates
         Tensor_list = list(set(Tensor_list))
 
         # find out base_name of vector fields
-        Vector_list = re.findall('\\b[a-zA-z]*\d\\b', str(field_dict.keys()))
+        Vector_list = re.findall('\\b[a-zA-z]*\\d\\b', str(field_dict.keys()))
         for i in range(len(Vector_list)):
             Vector_list[i] = Vector_list[i][:-1]
         # get a list of vector names without duplicates
@@ -1053,7 +1053,7 @@ class SDZset():
         # initialize output field dictionnary
         Tens_fields = {}
         for tensor in Tensor_list:
-            components = re.findall(f'\\b{tensor}\d\d\\b',
+            components = re.findall(f'\\b{tensor}\\d\\d\\b',
                                     str(field_dict.keys()))
             if len(components) == 6:
                 # symetric tensor
@@ -1090,7 +1090,7 @@ class SDZset():
                 # not a tensor
                 continue
         for vector in Vector_list:
-            components = re.findall(f'\\b{vector}\d\\b',
+            components = re.findall(f'\\b{vector}\\d\\b',
                                     str(field_dict.keys()))
             if len(components) == 3:
                 # symetric tensor

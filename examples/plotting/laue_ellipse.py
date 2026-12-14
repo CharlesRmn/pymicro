@@ -28,7 +28,7 @@ plt.plot(detector.ucen, detector.vcen, 'ks', label='diffracted beams')
 uvw_miller = uvw.miller_indices()
 ellipse_mm = compute_ellipsis(orientation, detector, uvw, n=21, verbose=True)
 # recalculate the ellipis coordinates in pixel to plot it
-ellipse_px = np.zeros((ellipse_mm.shape[0], 2), dtype=np.float)
+ellipse_px = np.zeros((ellipse_mm.shape[0], 2), dtype=float)
 for i in range(ellipse_mm.shape[0]):
     ellipse_px[i, :] = detector.lab_to_pixel([det_distance, ellipse_mm[i, 0], ellipse_mm[i, 1]])
 plt.plot(ellipse_px[:, 0], ellipse_px[:, 1], 'r--', label='ellipse zone [%d%d%d]' % uvw_miller)

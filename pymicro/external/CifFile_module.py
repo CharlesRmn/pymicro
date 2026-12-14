@@ -352,7 +352,7 @@ class CifDic(StarFile.StarFile):
             self.DDL2_normalise()   #iron out some DDL2 tricky bits
         elif self.diclang == "DDLm":
             self.scoping = 'dictionary'   #expose all save frames
-            if do_imports is not 'No':
+            if do_imports != 'No':
                 self.obtain_imports(import_mode=do_imports,heavy=heavy)#recursively calls this routine
             self.create_alias_table()
             self.create_cat_obj_table()
@@ -437,7 +437,7 @@ class CifDic(StarFile.StarFile):
         base_types = ["char","numb","null"]
         prim_types = base_types[:]
         base_constructs = [".*",
-            '(-?(([0-9]*[.][0-9]+)|([0-9]+)[.]?)([(][0-9]+[)])?([eEdD][+-]?[0-9]+)?)|\?|\.',
+            '(-?(([0-9]*[.][0-9]+)|([0-9]+)[.]?)([(][0-9]+[)])?([eEdD][+-]?[0-9]+)?)|\\?|\\.',
             "\"\" "]
         for key,value in self.items():
            newnames = [key]  #keep by default
@@ -1347,7 +1347,7 @@ class CifDic(StarFile.StarFile):
         return onepack
 
     def get_number_with_esd(numstring):
-        numb_re = '((-?(([0-9]*[.]([0-9]+))|([0-9]+)[.]?))([(][0-9]+[)])?([eEdD][+-]?[0-9]+)?)|(\?)|(\.)'
+        numb_re = '((-?(([0-9]*[.]([0-9]+))|([0-9]+)[.]?))([(][0-9]+[)])?([eEdD][+-]?[0-9]+)?)|(\\?)|(\\.)'
         our_match = re.match(numb_re,numstring)
         if our_match:
             a,base_num,b,c,dad,dbd,esd,exp,q,dot = our_match.groups()
@@ -2875,7 +2875,7 @@ def run_data_checks(check_block,fulldic,block_scope='Item'):
 
 
 def get_number_with_esd(numstring):
-    numb_re = '((-?(([0-9]*[.]([0-9]+))|([0-9]+)[.]?))([(][0-9]+[)])?([eEdD][+-]?[0-9]+)?)|(\?)|(\.)'
+    numb_re = '((-?(([0-9]*[.]([0-9]+))|([0-9]+)[.]?))([(][0-9]+[)])?([eEdD][+-]?[0-9]+)?)|(\\?)|(\\.)'
     our_match = re.match(numb_re,numstring)
     if our_match:
         a,base_num,b,c,dad,dbd,esd,exp,q,dot = our_match.groups()

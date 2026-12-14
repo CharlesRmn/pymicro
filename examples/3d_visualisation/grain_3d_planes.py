@@ -25,9 +25,9 @@ s3d = Scene3D(display=False, ren_size=(800, 800), name=base_name, background=bla
 orientation = Orientation.from_rodrigues(np.array([0.3889, -0.0885, 0.3268]))
 grain = Grain(1, orientation)
 grain_data = HST_read(im_file, header_size=0, autoparse_filename=True, verbose=True)
-grain.position = ndimage.measurements.center_of_mass(grain_data, grain_data)
+grain.position = ndimage.center_of_mass(grain_data, grain_data)
 print('grain position: %s' % str(grain.position))
-grain.volume = ndimage.measurements.sum(grain_data)  # label is 1.0 here
+grain.volume = ndimage.sum(grain_data)  # label is 1.0 here
 grain.add_vtk_mesh(grain_data, contour=False)
 
 print('adding bounding box')

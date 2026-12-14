@@ -275,6 +275,7 @@ import warnings
 import tempfile
 import datetime
 import collections
+import collections.abc
 from fractions import Fraction
 from xml.etree import cElementTree as etree
 
@@ -1483,7 +1484,7 @@ class TiffFile(object):
             pages = [pages[key]]
         elif isinstance(key, slice):
             pages = pages[key]
-        elif isinstance(key, collections.Iterable):
+        elif isinstance(key, collections.abc.Iterable):
             pages = [pages[k] for k in key]
         else:
             raise TypeError("key must be an int, slice, or sequence")
@@ -1561,20 +1562,20 @@ class TiffFile(object):
 
         if key is None:
             try:
-                result.shape = series.shape
+                result = result.reshape(series.shape)
             except ValueError:
                 try:
                     warnings.warn("failed to reshape %s to %s" % (
                         result.shape, series.shape))
                     # try series of expected shapes
-                    result.shape = (-1,) + series.shape
+                    result = result.reshape((-1,) + series.shape)
                 except ValueError:
                     # revert to generic shape
-                    result.shape = (-1,) + pages[0].shape
+                    result = result.reshape((-1,) + pages[0].shape)
         elif len(pages) == 1:
-            result.shape = pages[0].shape
+            result = result.reshape(pages[0].shape)
         else:
-            result.shape = (-1,) + pages[0].shape
+            result = result.reshape((-1,) + pages[0].shape)
         return result
 
     @lazyattr
@@ -2259,7 +2260,7 @@ class TiffPage(object):
             #    self.color_map >>= 8
             #    self.color_map = self.color_map.astype(self.dtype)
             # TODO: support other photometric modes than RGB
-            self.color_map.shape = (3, -1)
+            self.color_map = self.color_map.reshape((3, -1))
 
         # determine shape of data
         image_length = self.image_length
@@ -2573,7 +2574,7 @@ class TiffPage(object):
                     tile = decompress(tile)
                     tile = unpack(tile)
                     try:
-                        tile.shape = tile_shape
+                        tile = tile.reshape(tile_shape)
                     except ValueError:
                         # incomplete tiles; see gdal issue #1179
                         warnings.warn("invalid tile data")
@@ -2616,7 +2617,7 @@ class TiffPage(object):
                     del strip
                     index += size
 
-        result.shape = self._shape
+        result = result.reshape(self._shape)
 
         if self.predictor and not (self.is_tiled and not self.is_contiguous):
             if self.parent.is_lsm and not self.compression:
@@ -2650,7 +2651,7 @@ class TiffPage(object):
 
         if squeeze:
             try:
-                result.shape = self.shape
+                result = result.reshape(self.shape)
             except ValueError:
                 warnings.warn("failed to reshape from %s to %s" % (
                     str(result.shape), str(self.shape)))
@@ -3348,7 +3349,7 @@ class TiffSequence(object):
             index = numpy.ravel_multi_index(index, self.shape)
             im = self.imread(fname, *args, **kwargs)
             result[index] = im
-        result.shape = shape
+        result = result.reshape(shape)
         return result
 
     def _parse(self):
@@ -4389,18 +4390,18 @@ def decode_floats(data):
         sys.byteorder == 'little' and data.dtype.byteorder == '=')
     # undo horizontal byte differencing
     data = data.view('uint8')
-    data.shape = shape[:-2] + (-1,) + shape[-1:]
+    data = data.reshape(shape[:-2] + (-1,) + shape[-1:])
     numpy.cumsum(data, axis=-2, dtype='uint8', out=data)
     # reorder bytes
     if littleendian:
-        data.shape = shape[:-2] + (-1,) + shape[-2:]
+        data = data.reshape(shape[:-2] + (-1,) + shape[-2:])
     data = numpy.swapaxes(data, -3, -2)
     data = numpy.swapaxes(data, -2, -1)
     data = data[..., ::-1]
     # back to float
     data = numpy.ascontiguousarray(data)
     data = data.view(dtype)
-    data.shape = shape
+    data = data.reshape(shape)
     return data
 
 

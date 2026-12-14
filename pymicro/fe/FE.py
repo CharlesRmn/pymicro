@@ -114,7 +114,7 @@ class FE_Calc():
         # ip_values = numpy.empty(el.get_number_of_gauss_points(), dtype=np.float32)
         bits_to_read = nip * len(self.avail_integ_vars) * 4
         dt = numpy.dtype('>f4')
-        float_data = numpy.fromstring(integ.read(bits_to_read), dt).astype(numpy.float32)
+        float_data = numpy.frombuffer(integ.read(bits_to_read), dt).astype(numpy.float32)
         element_data = numpy.reshape(float_data, (len(self.avail_integ_vars), nip), order='C')
         integ.close()
         return element_data[self.avail_integ_vars.index(field), :]
@@ -152,7 +152,7 @@ class FE_Calc():
             # integ data is stored as Big Endian 32 bit floats (4 bytes)
             bits_to_read = nip * len(self.avail_integ_vars) * 4
             dt = numpy.dtype('>f4')
-            float_data = numpy.fromstring(integ.read(bits_to_read), dt).astype(numpy.float32)
+            float_data = numpy.frombuffer(integ.read(bits_to_read), dt).astype(numpy.float32)
             element_data = numpy.reshape(float_data, (len(self.avail_integ_vars), nip), order='C')
             component[i] = numpy.mean(element_data[self.avail_integ_vars.index(field), :])
         integ.close()
@@ -183,7 +183,7 @@ class FE_Calc():
         nodal.seek(offset)
         bits_to_read = self._mesh.get_number_of_nodes() * 4
         dt = numpy.dtype('>f4')
-        nodal_field = numpy.fromstring(nodal.read(bits_to_read), dt).astype(numpy.float32)
+        nodal_field = numpy.frombuffer(nodal.read(bits_to_read), dt).astype(numpy.float32)
         nodal.close()
         if verbose:
             print('read nodal field %s, range is [%.4f - %.4f]' % (field, nodal_field.min(), nodal_field.max()))

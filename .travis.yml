@@ -8,7 +8,7 @@ addons:
     - liblzo2-dev
 
 python:
-  - "3.6"
+  - "3.12"
 
 virtualenv:
   system_site_packages: false
@@ -17,11 +17,11 @@ virtualenv:
 install:
   - pip install numpy 
   - pip install -r requirements.txt
-  - pip install coveralls
+  - pip install coveralls pytest-cov
 
 # running tests
 script:
-  - nosetests --with-coverage --cover-package=pymicro
+  - pytest --cov=pymicro
 
 after_success:
   - coveralls

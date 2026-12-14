@@ -305,8 +305,8 @@ def compute_affine_transform(fixed, moving):
     The two ordered lists of points must be of the same length larger or equal to 3.
     The order of the points in the two list must match.
     
-    The 2D affine transform :math:`\mathbf{A}` has 6 parameters (2 for the translation and 4 for the linear transform).
-    The best estimate of :math:`\mathbf{A}` can be computed using at least 3 pairs of matching points. Adding more 
+    The 2D affine transform :math:`\\mathbf{A}` has 6 parameters (2 for the translation and 4 for the linear transform).
+    The best estimate of :math:`\\mathbf{A}` can be computed using at least 3 pairs of matching points. Adding more 
     pair of points will improve the quality of the estimate. The matching pairs are usually obtained by selecting 
     unique features in both images and measuring their coordinates.
 
